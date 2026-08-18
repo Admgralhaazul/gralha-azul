@@ -34,19 +34,19 @@
     <li>Abra logada: <a href="https://gralha-azul.lovable.app/sistema?modulo=sistema" target="_blank">gralha-azul.lovable.app/sistema</a></li>
     <li>Espere carregar o sistema</li>
     <li>F12 → Console → cole o script → Enter</li>
-    <li>Deve aparecer alerta com 1264 chamados e sync na nuvem</li>
+    <li>Deve aparecer alerta com 1287 chamados e sync na nuvem</li>
   </ol>
 
   <button type="button" id="btn-copy">Copiar script</button>
   <pre id="script"></pre>
 
   <p class="box">GitHub Pages (gestão clássica atualizada):<br>
-  <a href="https://admgralhaazul.github.io/gralha-azul/gestao.html?v=20260727ocup">gestao.html?v=20260727ocup</a></p>
+  <a href="https://admgralhaazul.github.io/gralha-azul/gestao.html?v=20260818g15">gestao.html?v=20260818g15</a></p>
 
 <script>
 const SCRIPT = `/* Import Ocup — Luma Oficial (Excel) */
 (async () => {
-  const url = 'https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/main/gestao-ocup-seed.json?v=20260807_3grupos_planilhas_v3';
+  const url = 'https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/main/gestao-ocup-seed.json?v=20260818_planilha_v15';
   const seed = await fetch(url).then(r => {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
@@ -62,7 +62,7 @@ const SCRIPT = `/* Import Ocup — Luma Oficial (Excel) */
   }
   if (!w.DB.manutencoes) w.DB.manutencoes = { imob: [], cond: [], ocup: [], proc: [], ager: [] };
   w.DB.manutencoes.ocup = rows;
-  try { w.localStorage.setItem('ga_ocup_seed', '20260727_luma_xlsx_v1'); } catch (e) {}
+  try { w.localStorage.setItem('ga_ocup_seed', '20260818_planilha_v15'); } catch (e) {}
   try { w.localStorage.setItem('gestao_v5', JSON.stringify(w.DB)); } catch (e) {}
   if (typeof w.normalizeManutStatuses === 'function') w.normalizeManutStatuses();
   if (typeof w.gaCloudSave === 'function') w.gaCloudSave();
@@ -85,8 +85,8 @@ document.getElementById('btn-copy').onclick = async () => {
 (async () => {
   const st = document.getElementById('status');
   try {
-    let r = await fetch('./gestao-ocup-seed.json?v=20260807_3grupos_planilhas_v3');
-    if (!r.ok) r = await fetch('https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/main/gestao-ocup-seed.json?v=20260807_3grupos_planilhas_v3');
+    let r = await fetch('./gestao-ocup-seed.json?v=20260818_planilha_v15');
+    if (!r.ok) r = await fetch('https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/main/gestao-ocup-seed.json?v=20260818_planilha_v15');
     const seed = await r.json();
     const c = {};
     (seed.ocup || []).forEach(x => { c[x.status] = (c[x.status] || 0) + 1; });
@@ -96,7 +96,7 @@ document.getElementById('btn-copy').onclick = async () => {
     document.getElementById('t-ab').textContent = String(c.Aberto || 0);
     document.getElementById('t-ca').textContent = String(c.Cancelado || 0);
     st.className = 'ok';
-    st.textContent = 'Seed pronto — bate com a planilha (1022/63/5/152).';
+    st.textContent = 'Seed pronto — bate com a planilha Luma Oficial (1079/49/159).';
   } catch (e) {
     st.textContent = 'Falha: ' + e.message;
   }

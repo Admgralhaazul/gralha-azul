@@ -28,21 +28,21 @@
 <body>
   <h1>Como colocar os dados COMPLETOS no Lovable</h1>
   <p class="note">Não peça ao chat do Lovable para “colar a planilha” — ele corta e fica incompleto.
-  O jeito certo é o script abaixo, que baixa as <strong>1953 linhas</strong> já importadas.</p>
+  O jeito certo é o script abaixo, que baixa as <strong>2045 linhas</strong> já importadas.</p>
 
   <div class="box warnbox">
     <strong>Por que ficou incompleto?</strong>
     <ul>
       <li>O chat do Lovable resume / trunca arquivos grandes</li>
-      <li>Ele não lê as 1953 linhas linha a linha</li>
+      <li>Ele não lê as 2045 linhas linha a linha</li>
       <li>Só o script de carga grava o JSON completo na nuvem</li>
     </ul>
   </div>
 
   <div class="grid">
-    <div class="card"><h3>1) Imóveis Ocupados</h3><div class="big" id="n-ocup">1264</div><div id="c-ocup" class="note">…</div></div>
-    <div class="card"><h3>2) Assistente ADM</h3><div class="big" id="n-ager">144</div><div id="c-ager" class="note">…</div></div>
-    <div class="card"><h3>3) Executadas pela Imob</h3><div class="big" id="n-ic">591</div><div id="c-ic" class="note">tudo em imob (sem split cond)</div></div>
+    <div class="card"><h3>1) Imóveis Ocupados</h3><div class="big" id="n-ocup">1287</div><div id="c-ocup" class="note">…</div></div>
+    <div class="card"><h3>2) Assistente ADM</h3><div class="big" id="n-ager">150</div><div id="c-ager" class="note">…</div></div>
+    <div class="card"><h3>3) Executadas pela Imob</h3><div class="big" id="n-ic">608</div><div id="c-ic" class="note">tudo em imob (sem split cond)</div></div>
   </div>
   <p id="status" class="warn">Conferindo seeds no GitHub…</p>
 
@@ -57,9 +57,9 @@
     <li>Volte nesta página, clique em <strong>Copiar script</strong>, cole no Console e aperte Enter.</li>
     <li>Deve aparecer um alerta com:
       <ul>
-        <li>Ocupados: <strong>1264</strong></li>
-        <li>Assistente: <strong>144</strong></li>
-        <li>Executadas pela Imob: <strong>591</strong> (condomínios juntos)</li>
+        <li>Ocupados: <strong>1287</strong></li>
+        <li>Assistente: <strong>150</strong></li>
+        <li>Executadas pela Imob: <strong>608</strong> (condomínios juntos)</li>
       </ul>
     </li>
     <li>No sistema, abra cada módulo e confira os totais. Se bater, está na nuvem.</li>
@@ -79,12 +79,12 @@
   </div>
 
   <p class="box">Gestão clássica (já com os 3 grupos):<br>
-  <a href="https://admgralhaazul.github.io/gralha-azul/gestao.html?v=20260807g3v3">https://admgralhaazul.github.io/gralha-azul/gestao.html?v=20260807g3v3</a></p>
+  <a href="https://admgralhaazul.github.io/gralha-azul/gestao.html?v=20260818g15">https://admgralhaazul.github.io/gralha-azul/gestao.html?v=20260818g15</a></p>
 
 <script>
 const CDN = 'https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/main/';
-const VER = '20260807_3grupos_planilhas_v3';
-const EXPECT = { ocup: 1264, ager: 144, imob: 591, cond: 0 };
+const VER = '20260818_planilha_v15';
+const EXPECT = { ocup: 1287, ager: 150, imob: 608, cond: 0 };
 
 const SCRIPT = `/* Gralha Azul — import COMPLETO 3 grupos (não use o chat do Lovable) */
 (async () => {
@@ -167,7 +167,7 @@ document.getElementById('btn-copy').onclick = async () => {
   alert('Script copiado! Cole no Console do Lovable (frame sistema.html).');
 };
 document.getElementById('btn-check').onclick = () => {
-  alert('Totais esperados:\\nOcupados 1242\\nAssistente 130\\nImob 581 (sem split cond)\\nTotal 1953');
+  alert('Totais esperados:\\nOcupados 1287\\nAssistente 150\\nImob 608 (sem split cond)\\nTotal 2045');
 };
 
 function fmt(c) {
@@ -194,10 +194,10 @@ function count(arr) {
     document.getElementById('c-ocup').textContent = fmt(count(ocup.ocup));
     document.getElementById('c-ager').textContent = fmt(count(ager.ager));
     document.getElementById('c-ic').textContent = fmt(count(imob.imob||[])) + ' · cond módulo vazio';
-    const ok = ocup.ocup.length===1264 && ager.ager.length===144 && imob.imob.length===591 && (cond.cond||[]).length===0;
+    const ok = ocup.ocup.length===1287 && ager.ager.length===150 && imob.imob.length===608 && (cond.cond||[]).length===0;
     st.className = ok ? 'ok' : 'warn';
     st.textContent = ok
-      ? 'Seeds no GitHub estão COMPLETOS (1999 linhas). Use o script — não o chat do Lovable.'
+      ? 'Seeds no GitHub estão COMPLETOS (2045 linhas). Use o script — não o chat do Lovable.'
       : 'Atenção: totais do CDN divergem do esperado.';
   } catch (e) {
     st.textContent = 'Falha ao ler CDN: ' + e.message;
