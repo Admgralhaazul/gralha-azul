@@ -3,93 +3,111 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Importar planilhas → Lovable | Gralha Azul</title>
+<title>Colar no Lovable | Gralha Azul</title>
 <style>
   body{font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;color:#0f172a;line-height:1.5}
   h1{font-size:1.45rem;color:#1e3a5f;margin-bottom:8px}
   h2{font-size:1.1rem;color:#1e3a5f;margin-top:28px}
   .box{border:1px solid #e2e8f0;border-radius:12px;padding:16px;background:#f8fafc;margin:16px 0}
-  .warnbox{border-color:#fdba74;background:#fff7ed}
   .okbox{border-color:#86efac;background:#f0fdf4}
   .grid{display:grid;gap:12px}
   @media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr}}
   .card{border:1px solid #e2e8f0;border-radius:10px;padding:12px;background:#fff}
   .card h3{margin:0 0 8px;font-size:14px;color:#1e3a5f}
-  pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:12px;overflow:auto;font-size:11.5px;white-space:pre-wrap;max-height:220px}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:12px;overflow:auto;font-size:12px;white-space:pre-wrap;max-height:280px}
   .ok{color:#166534}.warn{color:#9a3412}
-  button{background:#1e3a5f;color:#fff;border:0;border-radius:8px;padding:12px 18px;font-weight:600;cursor:pointer;margin:4px 8px 4px 0}
-  button.sec{background:#fff;color:#1e3a5f;border:1px solid #1e3a5f}
-  ol,ul{padding-left:1.2rem}
+  button{background:#1e3a5f;color:#fff;border:0;border-radius:8px;padding:14px 20px;font-weight:700;cursor:pointer;margin:4px 8px 4px 0;font-size:15px}
+  button.sec{background:#fff;color:#1e3a5f;border:1px solid #1e3a5f;font-weight:600;font-size:13px;padding:10px 14px}
+  ol{padding-left:1.2rem}
   .note{font-size:13px;color:#475569}
   .big{font-size:28px;font-weight:800;color:#1e3a5f}
-  kbd{background:#e2e8f0;border-radius:4px;padding:1px 6px;font-size:12px}
+  .hero{background:#1e3a5f;color:#fff;border-radius:16px;padding:22px 20px;margin:16px 0}
+  .hero p{margin:0 0 14px;opacity:.92}
+  .hero button{background:#fff;color:#1e3a5f}
 </style>
 </head>
 <body>
-  <h1>Como colocar os dados COMPLETOS no Lovable</h1>
-  <p class="note">Não peça ao chat do Lovable para “colar a planilha” — ele corta e fica incompleto.
-  O jeito certo é o script abaixo, que baixa as <strong>2045 linhas</strong> já importadas.</p>
+  <h1>Colar no chat do Lovable</h1>
+  <p class="note">Um texto só. O Lovable baixa os <strong>2045 chamados</strong> já no formato do Novo Chamado e recria lá. Não cole a planilha — o chat corta.</p>
 
-  <div class="box warnbox">
-    <strong>Por que ficou incompleto?</strong>
-    <ul>
-      <li>O chat do Lovable resume / trunca arquivos grandes</li>
-      <li>Ele não lê as 2045 linhas linha a linha</li>
-      <li>Só o script de carga grava o JSON completo na nuvem</li>
-    </ul>
+  <div class="hero">
+    <p>1) Abra o projeto no Lovable · 2) Cole o texto no chat · 3) Deixe ele aplicar · 4) Confira os totais.</p>
+    <button type="button" id="btn-prompt">Copiar texto para colar no Lovable</button>
+    <span id="copied" style="margin-left:8px;font-size:13px"></span>
   </div>
 
   <div class="grid">
-    <div class="card"><h3>1) Imóveis Ocupados</h3><div class="big" id="n-ocup">1287</div><div id="c-ocup" class="note">…</div></div>
-    <div class="card"><h3>2) Assistente ADM</h3><div class="big" id="n-ager">150</div><div id="c-ager" class="note">…</div></div>
-    <div class="card"><h3>3) Executadas pela Imob</h3><div class="big" id="n-ic">608</div><div id="c-ic" class="note">tudo em imob (sem split cond)</div></div>
+    <div class="card"><h3>Imóveis Ocupados</h3><div class="big" id="n-ocup">1287</div><div id="c-ocup" class="note">Luma Oficial</div></div>
+    <div class="card"><h3>Assistente ADM</h3><div class="big" id="n-ager">150</div><div id="c-ager" class="note">Ana Oficial</div></div>
+    <div class="card"><h3>Executadas pela Imob</h3><div class="big" id="n-ic">608</div><div id="c-ic" class="note">Tiago Oficial · cond juntos</div></div>
   </div>
-  <p id="status" class="warn">Conferindo seeds no GitHub…</p>
+  <p id="status" class="warn">Conferindo JSON no GitHub…</p>
 
-  <h2>Passo a passo (5 minutos)</h2>
-  <ol>
-    <li>Abra o sistema <strong>já logada</strong>:<br>
-      <a href="https://gralha-azul.lovable.app/sistema?modulo=sistema" target="_blank">https://gralha-azul.lovable.app/sistema?modulo=sistema</a>
-    </li>
-    <li>Espere aparecer o dashboard (não só “Carregando…”).</li>
-    <li>Pressione <kbd>F12</kbd> (ou Ctrl+Shift+J) → aba <strong>Console</strong>.</li>
-    <li>Se existir um seletor de contexto no topo do console, escolha o frame <strong>sistema.html</strong> (não “top”).</li>
-    <li>Volte nesta página, clique em <strong>Copiar script</strong>, cole no Console e aperte Enter.</li>
-    <li>Deve aparecer um alerta com:
-      <ul>
-        <li>Ocupados: <strong>1287</strong></li>
-        <li>Assistente: <strong>150</strong></li>
-        <li>Executadas pela Imob: <strong>608</strong> (condomínios juntos)</li>
-      </ul>
-    </li>
-    <li>No sistema, abra cada módulo e confira os totais. Se bater, está na nuvem.</li>
-  </ol>
-
-  <button type="button" id="btn-copy">Copiar script completo</button>
-  <button type="button" class="sec" id="btn-check">Só conferir totais esperados</button>
-  <pre id="script"></pre>
+  <h2>Texto que será copiado</h2>
+  <pre id="prompt"></pre>
 
   <div class="box okbox">
-    <strong>Se o alerta vier com número menor</strong>
+    <strong>O que o Lovable deve fazer</strong>
     <ol>
-      <li>Recarregue o Lovable (Ctrl+Shift+R)</li>
-      <li>Rode o script de novo</li>
-      <li>Confira se está logada e se o console está no frame <code>sistema.html</code></li>
+      <li>Fazer fetch do JSON (não colar 2045 linhas no código).</li>
+      <li>Preencher Novo Chamado: status, datas, responsável, contrato, prestador, descrição, valores, recibo, OBS.</li>
+      <li>Mostrar 1287 + 150 + 608. Se vier menos, o import falhou.</li>
     </ol>
   </div>
 
-  <p class="box">Gestão clássica (já com os 3 grupos):<br>
-  <a href="https://admgralhaazul.github.io/gralha-azul/gestao.html?v=20260818g15">https://admgralhaazul.github.io/gralha-azul/gestao.html?v=20260818g15</a></p>
+  <p class="box note">Atalho avançado (Console F12) continua no botão abaixo, se o chat do Lovable travar.</p>
+  <button type="button" class="sec" id="btn-copy">Copiar script do Console (opcional)</button>
+  <pre id="script" style="max-height:120px;display:none"></pre>
 
 <script>
-const CDN = 'https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/main/';
+const BRANCH_CDN = 'https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/cursor/importar-planilha-lovable-bb1d/';
+const SHA_CDN = 'https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/b2bf0e2c95b099b6ca3a04797465457d75f67acb/';
+const CDN = BRANCH_CDN;
 const VER = '20260818_planilha_v15';
 const EXPECT = { ocup: 1287, ager: 150, imob: 608, cond: 0 };
 
-const SCRIPT = `/* Gralha Azul — import COMPLETO 3 grupos (não use o chat do Lovable) */
+const PROMPT = `Atualize o sistema Gralha Azul (módulo Manutenções / modal Novo Chamado) com os dados COMPLETOS da planilha 2025.
+
+REGRAS (não ignore):
+- NÃO invente chamado, NÃO use mock, NÃO resuma, NÃO cole JSON no código (o chat corta e fica incompleto).
+- O app deve FAZER FETCH em runtime e GRAVAR no estado/nuvem que vocês já usam para chamados.
+- Substitua as listas antigas (não mesclar).
+- Se os totais não baterem, NÃO publique dados parciais — tente o fetch de novo.
+
+FONTE (um arquivo só, CORS liberado):
+${BRANCH_CDN}gestao-manut-seed.json
+
+Fallback:
+${SHA_CDN}gestao-manut-seed.json
+
+O JSON tem:
+- ocup: 1287 → Imóveis Ocupados
+- ager: 150 → Assistente ADM
+- imob: 608 → Executadas pela Imobiliária (já inclui condomínios)
+- cond: [] (vazio de propósito)
+
+Cada chamado já está no formato do Novo Chamado:
+status, dtSol, dtPrev, resp, cond, prest, desc, dtConc, val, mat, recKenlo, recibo, obs
+(manutKenlo, locDeb, contas se o editar chamado tiver esses campos)
+
+status só pode ser: "Em andamento" | "Concluído" | "Cancelado"
+(Aberto/Andamento da planilha já vieram como Em andamento)
+recKenlo = valor fechado − valor material
+recibo = "Sim" ou "Não"
+
+Validação obrigatória depois do fetch:
+ocup.length === 1287
+ager.length === 150
+imob.length === 608
+cond.length === 0
+
+Mostre na tela: "Import completo: 1287 ocupados · 150 assistente · 608 imob".
+Salve na nuvem. Pronto.`;
+
+const SCRIPT = `/* Gralha Azul — import COMPLETO 3 grupos */
 (async () => {
-  const CDN = '${CDN}';
-  const VER = '${VER}';
+  const CDN = ${JSON.stringify(CDN)};
+  const VER = ${JSON.stringify(VER)};
   const EXPECT = ${JSON.stringify(EXPECT)};
   async function load(file) {
     const r = await fetch(CDN + file + '?v=' + VER + '&t=' + Date.now());
@@ -102,14 +120,12 @@ const SCRIPT = `/* Gralha Azul — import COMPLETO 3 grupos (não use o chat do 
     load('gestao-imob-seed.json'),
     load('gestao-cond-seed.json'),
   ]);
-  // Prefer iframe sistema.html; fallback window
   let w = window;
   const iframe = [...document.querySelectorAll('iframe')].find(f => /sistema\\.html/i.test(f.src || ''));
   if (iframe && iframe.contentWindow && iframe.contentWindow.DB) w = iframe.contentWindow;
   if (!w.DB) {
-    // Maybe we are already inside the iframe console
     if (window.DB) w = window;
-    else { alert('Abra o Sistema logado e espere carregar. Se o console tiver seletor de frame, escolha sistema.html.'); return; }
+    else { alert('Abra o Sistema logado e espere carregar. No Console, escolha o frame sistema.html.'); return; }
   }
   if (!w.DB.manutencoes) w.DB.manutencoes = { imob: [], cond: [], ocup: [], proc: [], ager: [] };
   const map = (arr, tipo) => (arr || []).map(m => ({
@@ -121,7 +137,6 @@ const SCRIPT = `/* Gralha Azul — import COMPLETO 3 grupos (não use o chat do 
   w.DB.manutencoes.ager = map(agerS.ager, 'ager');
   w.DB.manutencoes.imob = map(imobS.imob, 'imob');
   w.DB.manutencoes.cond = map(condS.cond, 'cond');
-
   const got = {
     ocup: w.DB.manutencoes.ocup.length,
     ager: w.DB.manutencoes.ager.length,
@@ -130,44 +145,48 @@ const SCRIPT = `/* Gralha Azul — import COMPLETO 3 grupos (não use o chat do 
   };
   const ok = got.ocup === EXPECT.ocup && got.ager === EXPECT.ager && got.imob === EXPECT.imob && got.cond === EXPECT.cond;
   if (!ok) {
-    alert('INCOMPLETO ao carregar seeds.\\nRecebido: ' + JSON.stringify(got) + '\\nEsperado: ' + JSON.stringify(EXPECT));
+    alert('INCOMPLETO.\\nRecebido: ' + JSON.stringify(got) + '\\nEsperado: ' + JSON.stringify(EXPECT));
     return;
   }
-
   try {
     w.localStorage.setItem('ga_ocup_seed', VER);
     w.localStorage.setItem('ga_ager_seed', VER);
     w.localStorage.setItem('ga_imob_seed', VER);
     w.localStorage.setItem('ga_cond_seed', VER);
     w.localStorage.setItem('gestao_v5', JSON.stringify(w.DB));
-  } catch (e) { console.warn(e); }
-
+  } catch (e) {}
   if (typeof w.normalizeManutStatuses === 'function') w.normalizeManutStatuses();
   if (typeof w.gaCloudSave === 'function') w.gaCloudSave();
   if (typeof w.renderGestaoFast === 'function') w.renderGestaoFast();
   else if (typeof w.updateDashboard === 'function') w.updateDashboard();
-  // avisa o shell Lovable para salvar na nuvem
-  try {
-    (window.top || window).postMessage({ type: 'ga-save', key: 'gestao_v5', value: JSON.stringify(w.DB) }, '*');
-  } catch (e) {}
-  parent.postMessage({ type: 'ga-save', key: 'gestao_v5', value: JSON.stringify(w.DB) }, '*');
-
-  const msg = 'COMPLETO ✓\\n• Ocupados: ' + got.ocup +
-    '\\n• Assistente: ' + got.ager +
-    '\\n• Executadas pela Imob: ' + got.imob +
-    '\\n• Módulo Cond (vazio): ' + got.cond +
-    '\\n\\nAguarde 2–3s a sync da nuvem e confira os módulos.';
-  console.log(msg, got);
-  alert(msg);
+  try { (window.top || window).postMessage({ type: 'ga-save', key: 'gestao_v5', value: JSON.stringify(w.DB) }, '*'); } catch (e) {}
+  try { parent.postMessage({ type: 'ga-save', key: 'gestao_v5', value: JSON.stringify(w.DB) }, '*'); } catch (e) {}
+  alert('COMPLETO ✓\\n• Ocupados: ' + got.ocup + '\\n• Assistente: ' + got.ager + '\\n• Executadas pela Imob: ' + got.imob);
 })().catch(e => alert('Erro: ' + (e && e.message ? e.message : e)));`;
 
+document.getElementById('prompt').textContent = PROMPT;
 document.getElementById('script').textContent = SCRIPT;
-document.getElementById('btn-copy').onclick = async () => {
-  await navigator.clipboard.writeText(SCRIPT);
-  alert('Script copiado! Cole no Console do Lovable (frame sistema.html).');
+
+async function copyText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    window.prompt('Copie com Ctrl+C:', text);
+    return false;
+  }
+}
+
+document.getElementById('btn-prompt').onclick = async () => {
+  const ok = await copyText(PROMPT);
+  const el = document.getElementById('copied');
+  el.textContent = ok ? 'Copiado! Cole no chat do Lovable.' : 'Copie o texto da caixa.';
 };
-document.getElementById('btn-check').onclick = () => {
-  alert('Totais esperados:\\nOcupados 1287\\nAssistente 150\\nImob 608 (sem split cond)\\nTotal 2045');
+
+document.getElementById('btn-copy').onclick = async () => {
+  document.getElementById('script').style.display = 'block';
+  await copyText(SCRIPT);
+  alert('Script do Console copiado. Só use se o chat do Lovable não aplicar o fetch.');
 };
 
 function fmt(c) {
@@ -182,25 +201,23 @@ function count(arr) {
 (async () => {
   const st = document.getElementById('status');
   try {
-    const [ocup, ager, imob, cond] = await Promise.all([
-      fetch(CDN + 'gestao-ocup-seed.json?v=' + VER + '&t=' + Date.now()).then(r => r.json()),
-      fetch(CDN + 'gestao-ager-seed.json?v=' + VER + '&t=' + Date.now()).then(r => r.json()),
-      fetch(CDN + 'gestao-imob-seed.json?v=' + VER + '&t=' + Date.now()).then(r => r.json()),
-      fetch(CDN + 'gestao-cond-seed.json?v=' + VER + '&t=' + Date.now()).then(r => r.json()),
-    ]);
-    document.getElementById('n-ocup').textContent = String(ocup.ocup.length);
-    document.getElementById('n-ager').textContent = String(ager.ager.length);
-    document.getElementById('n-ic').textContent = String(imob.imob?.length||0);
-    document.getElementById('c-ocup').textContent = fmt(count(ocup.ocup));
-    document.getElementById('c-ager').textContent = fmt(count(ager.ager));
-    document.getElementById('c-ic').textContent = fmt(count(imob.imob||[])) + ' · cond módulo vazio';
-    const ok = ocup.ocup.length===1287 && ager.ager.length===150 && imob.imob.length===608 && (cond.cond||[]).length===0;
+    const seed = await fetch(CDN + 'gestao-manut-seed.json?v=' + VER + '&t=' + Date.now()).then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+    document.getElementById('n-ocup').textContent = String(seed.ocup.length);
+    document.getElementById('n-ager').textContent = String(seed.ager.length);
+    document.getElementById('n-ic').textContent = String(seed.imob?.length||0);
+    document.getElementById('c-ocup').textContent = fmt(count(seed.ocup));
+    document.getElementById('c-ager').textContent = fmt(count(seed.ager));
+    document.getElementById('c-ic').textContent = fmt(count(seed.imob||[])) + ' · cond vazio';
+    const ok = seed.ocup.length===1287 && seed.ager.length===150 && seed.imob.length===608 && (seed.cond||[]).length===0;
     st.className = ok ? 'ok' : 'warn';
     st.textContent = ok
-      ? 'Seeds no GitHub estão COMPLETOS (2045 linhas). Use o script — não o chat do Lovable.'
-      : 'Atenção: totais do CDN divergem do esperado.';
+      ? 'JSON no GitHub está completo (2045 chamados). Cole o texto no Lovable.'
+      : 'Atenção: totais do GitHub divergem do esperado.';
   } catch (e) {
-    st.textContent = 'Falha ao ler CDN: ' + e.message;
+    st.textContent = 'Falha ao ler GitHub: ' + e.message;
   }
 })();
 </script>
