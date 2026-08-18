@@ -1,0 +1,37 @@
+Atualize o sistema Gralha Azul (módulo Manutenções / modal Novo Chamado) com os dados COMPLETOS da planilha 2025.
+
+REGRAS (não ignore):
+- NÃO invente chamado, NÃO use mock, NÃO resuma, NÃO cole JSON no código (o chat corta e fica incompleto).
+- O app deve FAZER FETCH em runtime e GRAVAR no estado/nuvem que vocês já usam para chamados.
+- Substitua as listas antigas (não mesclar).
+- Se os totais não baterem, NÃO publique dados parciais — tente o fetch de novo.
+
+FONTE (um arquivo só, CORS liberado):
+https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/cursor/importar-planilha-lovable-bb1d/gestao-manut-seed.json
+
+Fallback:
+https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/b2bf0e2c95b099b6ca3a04797465457d75f67acb/gestao-manut-seed.json
+
+O JSON tem:
+- ocup: 1287 → Imóveis Ocupados
+- ager: 150 → Assistente ADM
+- imob: 608 → Executadas pela Imobiliária (já inclui condomínios)
+- cond: [] (vazio de propósito)
+
+Cada chamado já está no formato do Novo Chamado:
+status, dtSol, dtPrev, resp, cond, prest, desc, dtConc, val, mat, recKenlo, recibo, obs
+(manutKenlo, locDeb, contas se o editar chamado tiver esses campos)
+
+status só pode ser: "Em andamento" | "Concluído" | "Cancelado"
+(Aberto/Andamento da planilha já vieram como Em andamento)
+recKenlo = valor fechado − valor material
+recibo = "Sim" ou "Não"
+
+Validação obrigatória depois do fetch:
+ocup.length === 1287
+ager.length === 150
+imob.length === 608
+cond.length === 0
+
+Mostre na tela: "Import completo: 1287 ocupados · 150 assistente · 608 imob".
+Salve na nuvem. Pronto.

@@ -478,10 +478,10 @@ body{visibility:visible!important}
   <div class="card" style="margin-top:4px;margin-bottom:8px">
     <div class="card-t" style="margin-bottom:8px">Importar planilhas → Lovable</div>
     <div style="font-size:12.5px;color:var(--t3);margin-bottom:12px;line-height:1.45">
-      1264 Ocupados · 144 Assistente · 591 Executadas pela Imob (condomínios juntos).<br>
-      1) Abra o Lovable logada · 2) Clique no botão · 3) Cole no Console (F12) do Lovable.
+      1287 Ocupados · 150 Assistente · 608 Executadas pela Imob (condomínios juntos).<br>
+      1) Abra o Lovable · 2) Clique no botão · 3) Cole no <strong>chat</strong> do Lovable.
     </div>
-    <button class="btn btn-p" type="button" onclick="copyLovableImportScript()">📋 Copiar script para colar no Lovable</button>
+    <button class="btn btn-p" type="button" onclick="copyLovableImportScript()">📋 Copiar texto para colar no chat do Lovable</button>
     <span id="lovable-copy-status-dash" style="font-size:12px;color:var(--green);margin-left:10px"></span>
   </div>
 
@@ -1060,26 +1060,26 @@ body{visibility:visible!important}
   <div class="card" style="margin-top:18px;margin-bottom:18px">
     <div class="card-t" style="margin-bottom:10px">Importar planilhas → Lovable</div>
     <div style="font-size:12.5px;color:var(--t3);margin-bottom:12px;line-height:1.45">
-      Copie o script aqui e cole no <strong>Console (F12)</strong> do sistema novo
+      Copie o texto aqui e cole no <strong>chat do Lovable</strong>
       (<a href="https://gralha-azul.lovable.app/sistema?modulo=sistema" target="_blank" rel="noopener">gralha-azul.lovable.app</a>).
-      Aberto já vai como Em andamento. Condomínios ficam juntos em Executadas pela Imobiliária.
+      Ele baixa os 2045 chamados no formato do Novo Chamado. Não cole a planilha.
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
       <div style="background:var(--s2);border-radius:10px;padding:10px;text-align:center">
-        <div style="font-size:20px;font-weight:800;color:var(--t1)">1264</div>
+        <div style="font-size:20px;font-weight:800;color:var(--t1)">1287</div>
         <div style="font-size:11px;color:var(--t3)">Imóveis Ocupados</div>
       </div>
       <div style="background:var(--s2);border-radius:10px;padding:10px;text-align:center">
-        <div style="font-size:20px;font-weight:800;color:var(--t1)">144</div>
+        <div style="font-size:20px;font-weight:800;color:var(--t1)">150</div>
         <div style="font-size:11px;color:var(--t3)">Assistente ADM</div>
       </div>
       <div style="background:var(--s2);border-radius:10px;padding:10px;text-align:center">
-        <div style="font-size:20px;font-weight:800;color:var(--t1)">591</div>
+        <div style="font-size:20px;font-weight:800;color:var(--t1)">608</div>
         <div style="font-size:11px;color:var(--t3)">Executadas pela Imob</div>
       </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button class="btn btn-p" type="button" onclick="copyLovableImportScript()">📋 Copiar script para colar no Lovable</button>
+      <button class="btn btn-p" type="button" onclick="copyLovableImportScript()">📋 Copiar texto para colar no chat do Lovable</button>
       <span id="lovable-copy-status" style="font-size:12px;color:var(--t3)"></span>
     </div>
   </div>
@@ -4130,81 +4130,57 @@ function removeAno(a){
 
 // ─── SEED MANUTENÇÕES ───
 const MANUT_CLEAR_VER='20260621';
-const AGER_SEED_VER='20260807_3grupos_planilhas_v3';
-const OCUP_SEED_VER='20260807_3grupos_planilhas_v3';
-const IMOB_SEED_VER='20260807_3grupos_planilhas_v3';
-const COND_SEED_VER='20260807_3grupos_planilhas_v3';
-const IMOB_SEED_MIN=591;
+const AGER_SEED_VER='20260818_planilha_v15';
+const OCUP_SEED_VER='20260818_planilha_v15';
+const IMOB_SEED_VER='20260818_planilha_v15';
+const COND_SEED_VER='20260818_planilha_v15';
+const IMOB_SEED_MIN=608;
 const COND_SEED_MIN=0;
-const OCUP_SEED_MIN=1264;
-const AGER_SEED_MIN=144;
-const SEED_CDN='https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/main/';
-const LOVABLE_IMPORT_VER='20260807_3grupos_planilhas_v3';
-const LOVABLE_IMPORT_EXPECT={ocup:1264,ager:144,imob:591,cond:0};
+const OCUP_SEED_MIN=1287;
+const AGER_SEED_MIN=150;
+const SEED_CDN='https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/cursor/importar-planilha-lovable-bb1d/';
+const LOVABLE_IMPORT_VER='20260818_planilha_v15';
+const LOVABLE_IMPORT_EXPECT={ocup:1287,ager:150,imob:608,cond:0};
+const LOVABLE_CHAT_PROMPT=`Atualize o sistema Gralha Azul (módulo Manutenções / modal Novo Chamado) com os dados COMPLETOS da planilha 2025.
+
+REGRAS (não ignore):
+- NÃO invente chamado, NÃO use mock, NÃO resuma, NÃO cole JSON no código (o chat corta e fica incompleto).
+- O app deve FAZER FETCH em runtime e GRAVAR no estado/nuvem que vocês já usam para chamados.
+- Substitua as listas antigas (não mesclar).
+- Se os totais não baterem, NÃO publique dados parciais — tente o fetch de novo.
+
+FONTE (um arquivo só, CORS liberado):
+https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/cursor/importar-planilha-lovable-bb1d/gestao-manut-seed.json
+
+Fallback:
+https://raw.githubusercontent.com/Admgralhaazul/gralha-azul/b2bf0e2c95b099b6ca3a04797465457d75f67acb/gestao-manut-seed.json
+
+O JSON tem:
+- ocup: 1287 → Imóveis Ocupados
+- ager: 150 → Assistente ADM
+- imob: 608 → Executadas pela Imobiliária (já inclui condomínios)
+- cond: [] (vazio de propósito)
+
+Cada chamado já está no formato do Novo Chamado:
+status, dtSol, dtPrev, resp, cond, prest, desc, dtConc, val, mat, recKenlo, recibo, obs
+(manutKenlo, locDeb, contas se o editar chamado tiver esses campos)
+
+status só pode ser: "Em andamento" | "Concluído" | "Cancelado"
+(Aberto/Andamento da planilha já vieram como Em andamento)
+recKenlo = valor fechado − valor material
+recibo = "Sim" ou "Não"
+
+Validação obrigatória depois do fetch:
+ocup.length === 1287
+ager.length === 150
+imob.length === 608
+cond.length === 0
+
+Mostre na tela: "Import completo: 1287 ocupados · 150 assistente · 608 imob".
+Salve na nuvem. Pronto.`;
 
 function copyLovableImportScript(){
-  const CDN=SEED_CDN;
-  const VER=LOVABLE_IMPORT_VER;
-  const EXPECT=LOVABLE_IMPORT_EXPECT;
-  const script=`/* Gralha Azul — import COMPLETO 3 grupos (copiado do gestao.html) */
-(async () => {
-  const CDN = ${JSON.stringify(CDN)};
-  const VER = ${JSON.stringify(VER)};
-  const EXPECT = ${JSON.stringify(EXPECT)};
-  async function load(file) {
-    const r = await fetch(CDN + file + '?v=' + VER + '&t=' + Date.now());
-    if (!r.ok) throw new Error(file + ' HTTP ' + r.status);
-    return r.json();
-  }
-  const [ocupS, agerS, imobS, condS] = await Promise.all([
-    load('gestao-ocup-seed.json'),
-    load('gestao-ager-seed.json'),
-    load('gestao-imob-seed.json'),
-    load('gestao-cond-seed.json'),
-  ]);
-  let w = window;
-  const iframe = [...document.querySelectorAll('iframe')].find(f => /sistema\\.html/i.test(f.src || ''));
-  if (iframe && iframe.contentWindow && iframe.contentWindow.DB) w = iframe.contentWindow;
-  if (!w.DB) {
-    if (window.DB) w = window;
-    else { alert('Abra o Sistema logado e espere carregar. No Console, escolha o frame sistema.html.'); return; }
-  }
-  if (!w.DB.manutencoes) w.DB.manutencoes = { imob: [], cond: [], ocup: [], proc: [], ager: [] };
-  const map = (arr, tipo) => (arr || []).map(m => ({
-    ...m,
-    tipo,
-    status: (m.status === 'Aberto' || m.status === 'Andamento' || m.status === 'Atrasado') ? 'Em andamento' : m.status
-  }));
-  w.DB.manutencoes.ocup = map(ocupS.ocup, 'ocup');
-  w.DB.manutencoes.ager = map(agerS.ager, 'ager');
-  w.DB.manutencoes.imob = map(imobS.imob, 'imob');
-  w.DB.manutencoes.cond = map(condS.cond || [], 'cond');
-  const got = {
-    ocup: w.DB.manutencoes.ocup.length,
-    ager: w.DB.manutencoes.ager.length,
-    imob: w.DB.manutencoes.imob.length,
-    cond: w.DB.manutencoes.cond.length,
-  };
-  const ok = got.ocup === EXPECT.ocup && got.ager === EXPECT.ager && got.imob === EXPECT.imob && got.cond === EXPECT.cond;
-  if (!ok) {
-    alert('INCOMPLETO.\\nRecebido: ' + JSON.stringify(got) + '\\nEsperado: ' + JSON.stringify(EXPECT));
-    return;
-  }
-  try {
-    w.localStorage.setItem('ga_ocup_seed', VER);
-    w.localStorage.setItem('ga_ager_seed', VER);
-    w.localStorage.setItem('ga_imob_seed', VER);
-    w.localStorage.setItem('ga_cond_seed', VER);
-    w.localStorage.setItem('gestao_v5', JSON.stringify(w.DB));
-  } catch (e) {}
-  if (typeof w.normalizeManutStatuses === 'function') w.normalizeManutStatuses();
-  if (typeof w.gaCloudSave === 'function') w.gaCloudSave();
-  if (typeof w.renderGestaoFast === 'function') w.renderGestaoFast();
-  else if (typeof w.updateDashboard === 'function') w.updateDashboard();
-  try { (window.top || window).postMessage({ type: 'ga-save', key: 'gestao_v5', value: JSON.stringify(w.DB) }, '*'); } catch (e) {}
-  try { parent.postMessage({ type: 'ga-save', key: 'gestao_v5', value: JSON.stringify(w.DB) }, '*'); } catch (e) {}
-  alert('COMPLETO ✓\\n• Ocupados: ' + got.ocup + '\\n• Assistente: ' + got.ager + '\\n• Executadas pela Imob: ' + got.imob + '\\n• Cond (vazio): ' + got.cond);
-})().catch(e => alert('Erro: ' + (e && e.message ? e.message : e)));`;
+  const script=LOVABLE_CHAT_PROMPT;
   const mark=(txt)=>{
     ['lovable-copy-status','lovable-copy-status-dash'].forEach(id=>{
       const el=document.getElementById(id);
@@ -4213,13 +4189,13 @@ function copyLovableImportScript(){
     if(typeof toast==='function') toast(txt);
   };
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(script).then(()=>mark('Copiado! Cole no Console do Lovable.')).catch(()=>{
-      window.prompt('Copie o script (Ctrl+C):', script);
-      mark('Copie o texto da caixa e cole no Lovable.');
+    navigator.clipboard.writeText(script).then(()=>mark('Copiado! Cole no chat do Lovable.')).catch(()=>{
+      window.prompt('Copie o texto (Ctrl+C):', script);
+      mark('Copie o texto da caixa e cole no chat do Lovable.');
     });
   } else {
-    window.prompt('Copie o script (Ctrl+C):', script);
-    mark('Copie o texto da caixa e cole no Lovable.');
+    window.prompt('Copie o texto (Ctrl+C):', script);
+    mark('Copie o texto da caixa e cole no chat do Lovable.');
   }
 }
 window.copyLovableImportScript=copyLovableImportScript;
@@ -4353,7 +4329,7 @@ function needsImobCondSeedReload(){
   if(localStorage.getItem('ga_cond_seed')!==COND_SEED_VER) return true;
   const s=imobCondCombinedStats();
   if(s.imob<IMOB_SEED_MIN) return true;
-  if(s.total<591||s.concl<497||s.canc<56||s.and<38) return true;
+  if(s.total<608||s.concl<501||s.canc<58||s.and<49) return true;
   return false;
 }
 

@@ -1,14 +1,20 @@
 /**
- * Importa planilhas Excel em 3 grupos:
+ * Importa planilhas Excel em 3 grupos, mapeados 1:1 com o modal "Novo Chamado":
  *  1) Imóveis Ocupados     → Luma Oficial     → ocup
  *  2) Assistente ADM       → Ana Oficial      → ager
- *  3) Cond + Imobiliária   → Tiago Oficial    → cond / imob (split)
+ *  3) Executadas pela Imob → Tiago Oficial    → imob (sem split cond)
  *
- * Aberto → Em andamento (sempre)
+ * Colunas Excel → campos do formulário:
+ *  Status, Data da solicitação, Previsão/finalização, Responsável,
+ *  Contrato Cond, Prestador, Descrição serviço, Previsão conclusão,
+ *  Valor Fechado, Valor material, Receita (auto: valor − material),
+ *  Recibo Anexado, OBS.
+ * Aberto/Andamento → Em andamento.
  *
  * Run:
  *   node tools/import-3-grupos-xlsx.mjs
- *   node tools/import-3-grupos-xlsx.mjs --ocup=path.xlsx --ager=path.xlsx --imobcond=path.xlsx
+ *   node tools/import-3-grupos-xlsx.mjs --file=path.xlsx
+ *   node tools/import-3-grupos-xlsx.mjs --ocup=a.xlsx --ager=b.xlsx --imobcond=c.xlsx
  */
 import fs from 'fs';
 import path from 'path';
@@ -24,9 +30,11 @@ function argPath(flag, fallback) {
   return hit ? hit.slice(flag.length + 3) : fallback;
 }
 
-const PATH_OCUP = argPath('ocup', path.join(UP, 'Manuten__es_Im_veis_Ocupados___Condom_nios_2025__4__358b.xlsx'));
-const PATH_AGER = argPath('ager', path.join(UP, 'Manuten__es_Im_veis_Ocupados___Condom_nios_2025__8__e64c.xlsx'));
-const PATH_IMOBCOND = argPath('imobcond', path.join(UP, 'Manuten__es_Im_veis_Ocupados___Condom_nios_2025__9__d791.xlsx'));
+const DEFAULT_UNIFIED = path.join(UP, 'Manuten__es_Im_veis_Ocupados___Condom_nios_2025__15__76b3.xlsx');
+const PATH_FILE = argPath('file', DEFAULT_UNIFIED);
+const PATH_OCUP = argPath('ocup', PATH_FILE);
+const PATH_AGER = argPath('ager', PATH_FILE);
+const PATH_IMOBCOND = argPath('imobcond', PATH_FILE);
 
 const OUT = path.join(ROOT, 'gestao-manut-seed.json');
 const OUT_OCUP = path.join(ROOT, 'gestao-ocup-seed.json');
@@ -79,6 +87,25 @@ function parseRecibo(v) {
   return 'Não';
 }
 
+/** Alinha nomes da planilha com o select do modal Novo Chamado */
+function normPrest(s) {
+  const t = clean(s);
+  if (!t || t === '-' || t === 'x' || t === 'X' || t === '—') return '';
+  if (/^tiago(\s+fermiano)?$/i.test(t)) return 'Tiago Fermiano';
+  if (/^anderson\s*bh$/i.test(t)) return 'Anderson BH';
+  if (/^jeferson$/i.test(t)) return 'Jeferson';
+  if (/^rafael$/i.test(t)) return 'Rafael';
+  if (/^rodrigo$/i.test(t)) return 'Rodrigo';
+  return t;
+}
+
+function combineCond(contrato, endereco) {
+  const cond = clean(contrato);
+  const end = clean(endereco);
+  if (cond && end && cond !== '-' && end !== '-') return `${cond} — ${end}`;
+  return cond || end || '-';
+}
+
 function isContractCode(s) {
   const t = clean(s).replace(/\s/g, '');
   if (!t || t === '-' || t === 'x' || t === '—') return false;
@@ -127,17 +154,23 @@ function parseSheet(wb, sheetName, tipoPrefix) {
     if (!status) continue;
 
     const dtSol = excelDate(row[2]);
-    const dtPrev = excelDate(row[3]) || excelDate(row[9]) || dtSol;
-    const resp = clean(row[4]) || '—';
-    const cond = clean(row[5]) || '-';
-    const prest = clean(row[7]) || '-';
-    const desc = clean(row[8]) || '-';
+    const dtPrevRaw = excelDate(row[3]);
+    const dtConcRaw = excelDate(row[9]);
+    const dtPrev = dtPrevRaw || dtConcRaw;
+    const resp = clean(row[4]);
+    const cond = combineCond(row[5], row[6]);
+    const prest = normPrest(row[7]);
+    const desc = clean(row[8]);
     const val = parseMoney(row[10]);
     const mat = parseMoney(row[11]);
     let rec = parseMoney(row[12]);
-    if (!rec && val > 0) rec = Math.max(0, val - mat);
+    if (val > 0) rec = Math.max(0, val - mat);
+    else if (!rec) rec = 0;
 
-    if (cond === '-' && desc === '-' && val === 0 && !dtSol) continue;
+    if ((cond === '-' || !cond) && (!desc || desc === '-') && val === 0 && !dtSol) continue;
+
+    let dtConc = dtConcRaw;
+    if (!dtConc && (status === 'Concluído' || status === 'Cancelado')) dtConc = dtPrev || dtSol;
 
     const tipo = tipoPrefix === 'split' ? splitTipo(cond) : tipoPrefix;
     const idBase = tipo === 'ager' ? 'ager' : tipo;
@@ -160,7 +193,7 @@ function parseSheet(wb, sheetName, tipoPrefix) {
       recibo: parseRecibo(row[16]),
       obs: clean(row[17]),
       status,
-      dtConc: status === 'Concluído' ? dtPrev || dtSol : '',
+      dtConc,
       tipo,
       _source: 'xlsx_3_grupos',
       _sheet: sheetName,
@@ -196,12 +229,12 @@ const wbOcup = XLSX.readFile(PATH_OCUP);
 const ocupParsed = parseSheet(wbOcup, 'Luma Oficial', 'ocup');
 seed.ocup = ocupParsed.rows;
 
-// 2) AGER — Ana Oficial (arquivo 8)
+// 2) AGER — Ana Oficial
 const wbAger = XLSX.readFile(PATH_AGER);
 const agerParsed = parseSheet(wbAger, 'Ana Oficial', 'ager');
 seed.ager = agerParsed.rows;
 
-// 3) Executadas pela Imobiliária — Tiago Oficial (arquivo 9)
+// 3) Executadas pela Imobiliária — Tiago Oficial
 // NÃO divide condomínios: tudo vai para imob
 const wbIC = XLSX.readFile(PATH_IMOBCOND);
 const icParsed = parseSheet(wbIC, 'Tiago Oficial', 'imob');
